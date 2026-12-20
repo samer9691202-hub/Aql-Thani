@@ -1,0 +1,17 @@
+/* Aql Thani v38.1 — optional semantic index stored separately from user content. */
+(function (g) {
+  'use strict';
+  const DB='aql_thani_semantic_v1', STORE='vectors', mem=new Map();
+  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
+  const content=x=>[x.title,x.content,x.extractedText,x.url,x.fileName,(x.tags||[]).join(' ')].filter(Boolean).join('\n').slice(0,5000);
+  function db(){return new Promise((ok,no)=>{if(!g.indexedDB)return no(Error('IndexedDB غير متاح'));const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+  async function get(id){try{const d=await db();return await new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).get(String(id));r.onsuccess=()=>ok(r.result||mem.get(String(id)));r.onerror=()=>no(r.error)})}catch{return mem.get(String(id))}}
+  async function put(row){mem.set(row.id,row);try{const d=await db();await new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(row);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch{}}
+  async function remove(id){mem.delete(String(id));try{const d=await db();await new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).delete(String(id));t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch{}}
+  async function clear(){mem.clear();try{const d=await db();await new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).clear();t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch{}}
+  async function index(items,embed,onProgress=()=>{}){const pending=[];for(const item of items.filter(x=>!x.deletedAt)){const text=content(item);if(!text.trim())continue;const digest=hash(text),old=await get(item.id);if(!old||old.digest!==digest)pending.push({id:String(item.id),digest,text})}let done=0;for(let i=0;i<pending.length;i+=12){const batch=pending.slice(i,i+12),vectors=await embed(batch.map(x=>x.text));if(!Array.isArray(vectors)||vectors.length!==batch.length)throw Error('استجابة التضمين غير صالحة');for(let j=0;j<batch.length;j++){const v=vectors[j];if(!Array.isArray(v)||!v.length||v.length>4096||v.some(n=>!Number.isFinite(n)))throw Error('متجه دلالي غير صالح');await put({id:batch[j].id,digest:batch[j].digest,vector:v,at:Date.now()});done++}onProgress({done,total:pending.length})}return{indexed:items.filter(x=>!x.deletedAt).length,updated:done}}
+  const cosine=(a,b)=>{if(!a||!b||a.length!==b.length)return 0;let d=0,aa=0,bb=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i]}return aa&&bb?d/Math.sqrt(aa*bb):0};
+  async function rank(query,items,embed,lexical,limit=8){const [q]=await embed([query]);if(!Array.isArray(q))throw Error('تعذر تمثيل السؤال دلاليًا');const out=[];for(const item of items){if(item.deletedAt)continue;const row=await get(item.id);if(!row||row.digest!==hash(content(item)))continue;const sem=cosine(q,row.vector),lex=lexical?lexical(item,query):0;out.push({item,score:sem*.8+Math.min(1,lex/8)*.2,semanticScore:sem,lexicalScore:lex,method:'hybrid'})}return out.sort((a,b)=>b.score-a.score).slice(0,limit)}
+  g.AqlSemanticIndex=Object.freeze({index,rank,cosine,content,remove,clear});
+  g.addEventListener?.('aql:clear-history',()=>{clear()});
+})(window);

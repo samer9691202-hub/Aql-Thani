@@ -1,0 +1,45 @@
+عقل ثاني — تطوير شامل للوظائف وتجربة المعرفة
+الإصدار: 2.0 Local-first
+
+تم التنفيذ في هذه النسخة:
+- ترقية طبقة البيانات إلى IndexedDB مع محاولة ترحيل تلقائي من localStorage القديم.
+- إضافة بيانات وصفية للوسوم، التحديث، الحذف المؤقت، التذكيرات والروابط بين العناصر.
+- دعم إنشاء وتعديل الملاحظات والروابط والملفات.
+- تخزين الملف الأصلي نفسه كمرفق محلي حتى 25MB بدل الاكتفاء باسم الملف.
+- استخراج نص من TXT وMD وCSV وJSON وHTML وXML وLOG للبحث والاسترجاع.
+- بحث محلي محسّن مع تطبيع أشكال عربية شائعة وترتيب النتائج بحسب صلة تقريبية.
+- تطوير شاشة «استرجاع المعرفة» لعرض المصادر المرتبطة بالسؤال.
+- صفحة روابط الأفكار تقترح علاقات اعتمادًا على الكلمات والوسوم المشتركة.
+- يوميات يومية قابلة للتعديل والبحث.
+- سلة محذوفات مع استعادة وحذف نهائي.
+- إملاء صوتي عربي عند توفر SpeechRecognition في المتصفح.
+- تذكير محلي مرتبط بالعنصر، مع توضيح أنه لا يضمن تنبيهًا مجدولًا بعد إغلاق المتصفح.
+- تصدير واستيراد نسخة JSON كاملة تشمل المرفقات بصيغة Base64.
+- تحديث وصف المشروع وذاكرة PWA.
+
+حدود واضحة لم تُدّعَ كميزات مكتملة:
+- لا يوجد backend أو حسابات أو مزامنة بين الأجهزة أو تشفير طرفي.
+- «اسأل عقلك» يستخدم استرجاعًا محليًا تقريبيًا وليس LLM/RAG أو embeddings.
+- لا يوجد استخراج PDF أو OCR للصور أو قراءة DOCX/XLSX أو تفريغ فيديو/صوت.
+- لا توجد إشعارات خلفية موثوقة عند إغلاق التطبيق.
+
+اختبارات مطلوبة قبل النشر:
+- تشغيل على Chrome Android وChrome Desktop وSafari iOS.
+- اختبار الترحيل من بيانات الإصدار السابق.
+- اختبار نسخ احتياطي يحتوي على مرفقات كبيرة واستعادته.
+- اختبار صلاحيات الميكروفون ودعم SpeechRecognition.
+- اختبار التخزين والمساحة المتاحة في المتصفحات المستهدفة.
+
+---
+تحديث الإصدار v37:
+راجع CHANGELOG_V37_AR.md لتفاصيل الإصلاحات والتحسينات والحدود المعروفة. تم الحفاظ على v36 كأرشيف مستقل، ولم تُجرَ أي ترقية تلقائية أو حذف لبيانات المستخدم.
+
+v38.1 update: optional semantic indexing has been added through semantic-index.js and /api/ai/embeddings. Vectors are stored in a separate IndexedDB database (aql_thani_semantic_v1), preserving the primary library schema. Configure AI_EMBEDDING_MODEL and AI_API_KEY on the server, then use the semantic indexing action in Ask Your Brain. See README_V38_AR.md and VERIFICATION_V38_1_AR.md.
+
+v38.2 update: the Ideas Connections screen now includes an interactive knowledge map, filtering, relationship statistics, and a separate display for user-saved links versus local similarity suggestions. Suggestions are never saved automatically. See CHANGELOG_V38_2_AR.md and VERIFICATION_V38_2_AR.md.
+
+قاعدة تسمية الإصدارات (معتمدة):
+- يكون اسم حزمة المشروع بصيغة AqlThani_<رقم>.zip، مثال: AqlThani_38.zip.
+- يزداد الرقم تصاعدياً بمقدار 1 عند إصدار نسخة جديدة: 38 ثم 39 ثم 40...
+- يمنع استخدام أسماء وصفية أو أرقام فرعية في اسم ملف التسليم؛ تفاصيل التغييرات توضع داخل سجل التغييرات.
+- يجب الالتزام بهذه القاعدة في جميع ملفات التسليم والتوثيق القادمة.
