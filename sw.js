@@ -1,4 +1,4 @@
-const CACHE="aql-thani-brand-v39-2";
+const CACHE="aql-thani-brand-v40-logo";
 const ASSETS=["./","./index.html","./styles.css","./design.css","./document-extract.js","./knowledge-engine.js","./semantic-index.js","./graph-engine.js","./ai-client.js","./app.js","./ask.js","./smart.js","./capture.js","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
