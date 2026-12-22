@@ -6,7 +6,7 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f7f4",
-  "theme_color": "#397c70",
+  "theme_color": "#b4553a",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -18,6 +18,12 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

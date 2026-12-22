@@ -21,10 +21,10 @@ function limited(req) {
   if (recent.length >= 12) return true;
   recent.push(now); hits.set(key, recent); return false;
 }
-function readBody(req) { return new Promise((resolve, reject) => { let size = 0, chunks = []; req.on('data', chunk => { size += chunk.length; if (size > maxBody) { reject(new Error('Request too large')); req.destroy(); } else chunks.push(chunk); }); req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('Invalid JSON')); } }); req.on('error', reject); }); }
+function readBody(req) { return new Promise((resolve, reject) => { let size = 0, chunks = [], tooBig = false; req.on('data', chunk => { size += chunk.length; if (size > maxBody) { if (!tooBig) { tooBig = true; reject(new Error('حجم الطلب كبير جدًا.')); } } else chunks.push(chunk); }); req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('Invalid JSON')); } }); req.on('error', reject); }); }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, aiConfigured: Boolean(apiKey && model), model: model || null, embeddingsConfigured: Boolean(apiKey && embeddingModel), embeddingModel: embeddingModel || null, version: '38.2.0' });
+  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, aiConfigured: Boolean(apiKey && model), model: model || null, embeddingsConfigured: Boolean(apiKey && embeddingModel), embeddingModel: embeddingModel || null, version: '39.0.0' });
   if (req.method === 'POST' && url.pathname === '/api/ai/embeddings') {
     if (!apiKey || !embeddingModel) return send(res, 503, { error: 'لم يتم إعداد نموذج Embeddings على الخادم.' });
     if (limited(req)) return send(res, 429, { error: 'طلبات كثيرة. حاول بعد دقيقة.' });
